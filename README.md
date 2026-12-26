@@ -1,5 +1,11 @@
 # QQFlow-Rust
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Rust](https://img.shields.io/badge/Rust-Tauri%202-orange.svg)](https://tauri.app/)
+[![Platform](https://img.shields.io/badge/Platform-Windows-blue.svg)](#环境要求)
+
+> **QQFlow** is a privacy-focused, local-only desktop tool (Tauri 2 + React + Rust) that lets QQ NT users decrypt and export their own chat history to TXT/CSV and analyze it locally. All data is processed on your own machine — nothing is uploaded to any server.
+
 QQ 聊天记录本地解密导出工具。基于 **Tauri 2 + React + Rust** 构建，是原 Electron + Python 版本的 Rust 重写版本。
 
 **所有数据仅在本地处理，绝不上传至任何服务器。**
@@ -148,6 +154,11 @@ qqflow-rust/
 
 ## 已知问题
 
+### QQ 未安装在 C 盘 / 文档目录不在默认位置时可能识别不到
+
+目前密钥提取与数据库扫描默认 QQ 安装在 C 盘、聊天数据位于系统默认文档目录。如果 QQ 安装在其他盘，或文档目录被移动到其他盘，可能出现密钥提取失败或扫描不到数据库的情况（见 [#1](https://github.com/yfgug/QQFlow/issues/1)）。临时 workaround：将 QQ 重新安装到 C 盘，并确保聊天数据位于默认文档目录。后续版本计划支持自定义 QQ 安装路径与数据目录。
+
+
 ### 首次打开数据库需一次性全表扫描（MessageStore 加载）
 
 QQ 的 `group_msg_table` 和 `c2c_msg_table` 在过滤列上**没有索引**。本工具采用 **MessageStore** 方案：首次访问数据库时，执行一次流式 `SELECT *` 全表扫描，将全部消息按群号/对端 UID 分组写入 Rust `HashMap`。此后所有查询直接走内存（O(1) 查找），不再访问 SQLite。
@@ -270,3 +281,7 @@ HTTP_PROXY="http://127.0.0.1:端口" HTTPS_PROXY="http://127.0.0.1:端口" npx t
 - 作者不对因使用本工具而产生的任何直接、间接、偶然、特殊或后果性损害负责
 - 使用本工具即表示您已阅读、理解并同意上述条款
 - **如有疑问，请在使用前咨询法律专业人士**
+
+## License
+
+[MIT](LICENSE) © 2026 yfgug
